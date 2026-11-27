@@ -38,7 +38,35 @@ async function login(email, password) {
 }
 
 async function register(email, password) {
+    try {
+        // Ім'я користувача беремо з email (частина до @),
+        // оскільки у формі немає окремого поля username
+        const username = email.split('@')[0];
 
+        const res = await fetch(server_url + 'api/apiuser/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                "username": username,
+                "email": email,
+                "password": password
+            })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(data.error || "Registration failed!")
+            return;
+        }
+
+        alert(`User: ${data.username} is registered! Now you can log in.`);
+    } catch (err) {
+        console.error("Помилка реєстрації:", err);
+        alert("Registration error!");
+    }
 }
 
 async function get_token(email, password) {

@@ -44,7 +44,7 @@ namespace Shop_P41.Controllers
         [HttpPost]
         public async Task<IActionResult> Assign(string UserId, string RoleId)
         {
-            if(!string.IsNullOrEmpty(UserId) || !string.IsNullOrEmpty(RoleId))
+            if(!string.IsNullOrEmpty(UserId) && !string.IsNullOrEmpty(RoleId))
             {
                 var user = await _userManager.FindByIdAsync(UserId);
                 if (user == null)

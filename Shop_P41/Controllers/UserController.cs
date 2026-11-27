@@ -24,14 +24,24 @@ namespace Shop_P41.Controllers
         {
             if(ModelState.IsValid)
             {
+                var user_exists = await _userManager.FindByEmailAsync(model.Email);
+                if (user_exists != null)
+                {
+                    return BadRequest($"User with email: {model.Email} already exists!");
+                }
+
                 var newUser = new User
                 {
                     UserName = model.Username,
                     Email = model.Email,
                     EmailConfirmed = true
                 };
-                await _userManager.CreateAsync(newUser, model.Password);
-                return Ok($"User: {model.Username} is registered succesfully ...");
+                var result = await _userManager.CreateAsync(newUser, model.Password);
+                if (result.Succeeded)
+                {
+                    return Ok($"User: {model.Username} is registered successfully!");
+                }
+                return BadRequest($"Registration failed: {string.Join("; ", result.Errors.Select(e => e.Description))}");
             }
             return BadRequest($"error count: {ModelState.ErrorCount}");
         }

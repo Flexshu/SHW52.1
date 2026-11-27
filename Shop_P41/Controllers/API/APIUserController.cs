@@ -29,6 +29,10 @@ namespace Shop_P41.Controllers.API
         {
             if(ModelState.IsValid)
             {
+                if(string.IsNullOrWhiteSpace(modelLogin.Email) || string.IsNullOrWhiteSpace(modelLogin.Password))
+                {
+                    return BadRequest(new { error = "Email and password are required!" });
+                }
                 var user = await _userManager.FindByEmailAsync(modelLogin.Email);
                 if(user == null)
                 {
@@ -50,6 +54,55 @@ namespace Shop_P41.Controllers.API
                     token = token,
                     email = user.Email,
                     username = user.UserName
+                });
+            }
+            return BadRequest(new { error = "Error model state!" });
+        }
+
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] ModelRegister modelRegister)
+        {
+            if (ModelState.IsValid)
+            {
+                if (string.IsNullOrWhiteSpace(modelRegister.Email)
+                    || string.IsNullOrWhiteSpace(modelRegister.Password)
+                    || string.IsNullOrWhiteSpace(modelRegister.Username))
+                {
+                    return BadRequest(new { error = "Username, email and password are required!" });
+                }
+
+                var user_exists = await _userManager.FindByEmailAsync(modelRegister.Email);
+                if (user_exists != null)
+                {
+                    return BadRequest(new { error = $"User with email: {modelRegister.Email} already exists!" });
+                }
+
+                var newUser = new User
+                {
+                    UserName = modelRegister.Username,
+                    Email = modelRegister.Email,
+                    EmailConfirmed = true
+                };
+
+                var result = await _userManager.CreateAsync(newUser, modelRegister.Password);
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+                    return BadRequest(new { error = errors });
+                }
+
+                // Додаємо базову роль новому користувачу
+                var default_role = "User";
+                if (await _roleManager.RoleExistsAsync(default_role))
+                {
+                    await _userManager.AddToRoleAsync(newUser, default_role);
+                }
+
+                return Ok(new
+                {
+                    message = $"User: {newUser.UserName} is registered successfully!",
+                    email = newUser.Email,
+                    username = newUser.UserName
                 });
             }
             return BadRequest(new { error = "Error model state!" });

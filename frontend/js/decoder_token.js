@@ -4,15 +4,20 @@
  * @returns {object|null}
  */
 export function getUserDataFromToken(storageKey = 'token') {
-  const token = localStorage.getItem(storageKey);
+  let token = localStorage.getItem(storageKey);
   if (!token) return null;
 
-  try {
-    // 1. Беремо payload (друга частина токена між крапками)
-    const base64Url = token.split('.')[1];
-    if (!base64Url) return null;
+  // Прибираємо можливі зайві лапки, якщо токен зберігали через JSON.stringify
+  token = token.replace(/^"|"$/g, '').trim();
 
-    // 2. Декодуємо Base64Url з підтримкою кирилиці (UTF-8)
+  try {
+    // ✅ Беремо саме другий елемент масиву [1]
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+
+    const base64Url = parts[1];
+
+    // Конвертуємо Base64Url у стандартний Base64
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
       window
@@ -24,21 +29,19 @@ export function getUserDataFromToken(storageKey = 'token') {
 
     const payload = JSON.parse(jsonPayload);
 
-    // 3. Константи ключів, у які ASP.NET перетворює ClaimTypes
+    // Константи ключів, у які ASP.NET перетворює ClaimTypes
     const CLAIM_KEYS = {
-      id: 'http://xmlsoap.org',
-      name: 'http://xmlsoap.org',
-      email: 'http://xmlsoap.org',
-      role: 'http://microsoft.com'
+      id: 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier',
+      name: 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name',
+      email: 'http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress',
+      role: 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
     };
 
-    // 4. Обробка ролей:
+    // Обробка ролей:
     // Коли в C# додається 1 Claim(ClaimTypes.Role, ...), у JSON це рядок: "role": "Admin".
     // Коли додається кілька через foreach, бібліотека автоматично робить масив: "role": ["Admin", "User"].
     const rawRoles = payload[CLAIM_KEYS.role];
-    const roles = Array.isArray(rawRoles) 
-      ? rawRoles 
-      : rawRoles ? [rawRoles] : [];
+    const roles = Array.isArray(rawRoles) ? rawRoles : rawRoles ? [rawRoles] : [];
 
     return {
       id: payload[CLAIM_KEYS.id] || null,

@@ -18,12 +18,10 @@ public class ShopContext : IdentityDbContext<User>
     {
         base.OnModelCreating(modelBuilder);
 
+        // Unique review per user per product
         modelBuilder.Entity<Review>()
             .HasIndex(r => new { r.UserId, r.ProductId })
             .IsUnique();
-        modelBuilder.Entity<Product>()
-            .Property(p => p.Price)
-            .HasPrecision(10, 2);
 
         // 1-1 User -> Cart
         modelBuilder.Entity<User>()
@@ -32,12 +30,7 @@ public class ShopContext : IdentityDbContext<User>
             .HasForeignKey<Cart>(c => c.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Unique review per user per product
-        modelBuilder.Entity<Review>()
-            .HasIndex(r => new { r.UserId, r.ProductId })
-            .IsUnique();
-
-        // Decimal precision (додатковий захист)
+        // Decimal precision
         modelBuilder.Entity<Product>()
             .Property(p => p.Price)
             .HasPrecision(18, 2);

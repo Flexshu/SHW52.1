@@ -104,6 +104,7 @@ public class ProductService : IProductService
         {
             await _context.ProductImages.AddAsync(image);
             await _context.SaveChangesAsync();
+            return image;
         }
         throw new Exception("Error add image to product");
     }

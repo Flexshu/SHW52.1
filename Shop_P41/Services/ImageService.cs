@@ -41,7 +41,7 @@ namespace Shop_P41.Services
         public async Task<ProductImage> UpdateImageAsync(int id, ProductImage productImage)
         {
             var productImageUpdate = await _context.ProductImages.FindAsync(id);
-            if (productImage != null)
+            if (productImageUpdate != null && productImage != null)
             {
                 productImageUpdate.ImageUrl = productImage.ImageUrl;
                 productImageUpdate.ProductId = productImage.ProductId;

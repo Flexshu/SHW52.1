@@ -109,8 +109,7 @@ namespace Shop_p412
                 });
             });
 
-            builder.Services.AddControllersWithViews();
-            builder.Services.AddControllers()
+            builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.ReferenceHandler =
