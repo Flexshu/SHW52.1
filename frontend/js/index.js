@@ -1,4 +1,4 @@
-import { getUserDataFromToken } from './decoder_token';
+import { getUserDataFromToken } from './decoder_token.js';
 
 const server_url = `http://localhost:5089/`;
 
