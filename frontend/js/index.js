@@ -38,17 +38,16 @@ function create_session() {
 function render_session(session) {
     const session_div = document.getElementById('session');
     const logout_link = document.getElementById('logout');
+    const auth_link = document.getElementById('auth-link');
 
     if (session && session.isAuthenticated) {
-        session_div.innerHTML = `
-            <span class="session-info">
-                ${session.login} (${session.email}) [${session.roles.join(', ')}]
-            </span>
-        `;
+        session_div.textContent = `${session.login} [${session.roles.join(', ')}]`;
         logout_link.style.display = 'inline';
+        auth_link.style.display = 'none';
     } else {
-        session_div.innerHTML = `<span class="session-guest">Гість</span>`;
+        session_div.textContent = 'Гість';
         logout_link.style.display = 'none';
+        auth_link.style.display = 'inline';
     }
 }
 
@@ -88,51 +87,67 @@ async function get_admin_token() {
 }
 
 async function get_products(token) {
-  try {
-    const response = await fetch(
-        server_url + 'api/apiproducts', 
-        {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      }
-    });
+    try {
+        const response = await fetch(
+            server_url + 'api/apiproducts',
+            {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.value;
+    } catch (error) {
+        console.error('Помилка запиту товарів:', error);
+        return null;
     }
-
-    const data = await response.json();
-    return data.value;
-  } catch (error) {
-    console.error('Помилка запиту товарів:', error);
-    return null;
-  }
 }
 
 function add_products(products) {
-  const div_products = document.getElementById("products");
-  if (!Array.isArray(products) || products.length === 0) {
-    div_products.innerHTML = `<p class="empty-message">Товари не знайдено або не вдалося отримати дані з сервера.</p>`;
-    return;
-  }
-  let html = '';
-  products.forEach(product => {
-    html += `
-      <section class="card" style="max-width: 320px">
-      <img src="./img/${product.productImages && product.productImages.length > 0 ? product.productImages[0].imageUrl : "default.png"}" class="card-img-top" alt="...">
-      <div class="card-body">
-        <h4 class="card-title">${product.name}</h4>
-        <p class="card-text">${product.description}</p>
-        <p class="card-text">${product.price}</p>
-        <p class="card-text">${product.quantity}</p>
-        <a href="#" class="btn-solid theme-success">Buy</a>
-      </div>
-    </section>
-    `;
-  });
-  div_products.innerHTML = html;
+    const container = document.getElementById('products');
+
+    if (!Array.isArray(products) || products.length === 0) {
+        container.innerHTML = `<p class="empty-message">Товари не знайдено або не вдалося отримати дані з сервера.</p>`;
+        return;
+    }
+
+    container.innerHTML = '';
+
+    products.forEach(product => {
+        const image = product.productImages && product.productImages.length > 0
+            ? product.productImages[0].imageUrl
+            : null;
+        const imageUrl = image ? `./img/${image}` : './img/default.png';
+
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        card.innerHTML = `
+            <div class="product-image-wrapper">
+                <img src="${imageUrl}" class="product-image" alt="${product.name}">
+            </div>
+            <div class="product-info">
+                <h3 class="product-title">${product.name}</h3>
+                <p class="product-description">
+                    ${product.description || 'No description available.'}
+                </p>
+                <div class="product-bottom">
+                    <span class="product-price">${product.price} грн</span>
+                    <button class="buy-button" type="button" data-product-id="${product.id}">
+                        Buy now
+                    </button>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
 }
 
 // Головна асинхронна функція для запуску коду

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Shop_P41.Models;
 
 namespace Shop_P41.Controllers
@@ -14,7 +15,13 @@ namespace Shop_P41.Controllers
             _userManager = userManager;
         }
             
-        public IActionResult Create() 
+        public async Task<IActionResult> Index()
+        {
+            var roles = await _roleManager.Roles.ToListAsync();
+            return View(roles);
+        }
+
+        public IActionResult Create()
         {
             return View();
         }
@@ -64,6 +71,30 @@ namespace Shop_P41.Controllers
                 return BadRequest(result.Errors);
             }
             return BadRequest("Error model state ...");
+        }
+        public async Task<IActionResult> Delete(string id)
+        {
+            var role = await _roleManager.FindByIdAsync(id);
+            if (role == null)
+            {
+                return BadRequest("Role not found ...");
+            }
+            return View(role);
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeletePost(string id)
+        {
+            var role = await _roleManager.FindByIdAsync(id);
+            if (role != null)
+            {
+                var result = await _roleManager.DeleteAsync(role);
+                if (result.Succeeded)
+                {
+                    return RedirectToAction(nameof(Index));
+                }
+                return BadRequest(result.Errors);
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

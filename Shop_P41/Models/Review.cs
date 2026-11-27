@@ -7,7 +7,7 @@ public class Review
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
     [Range(1, 5)]
-    public int Raiting { get; set; }
+    public int Rating { get; set; }
     [Required]
     [MaxLength(100)]
     public string? Comment { get; set; }

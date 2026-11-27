@@ -1,5 +1,29 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+
 @{
+    ViewData["Title"] = "Role List";
+    Layout = "_Layout";
 }
+<a class="btn btn-success" href="@Url.Action("Create", "Role")">Create Role</a>
+<a class="btn btn-info" href="@Url.Action("Assign", "Role")">Assign Role</a>
+<table class="table table-info">
+    <thead>
+    <tr>
+        <th>Id</th>
+        <th>Name</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var role in Model)
+    {
+        <tr>
+            <td>@role.Id</td>
+            <td>@role.Name</td>
+            <td>
+                <a class="btn btn-danger" href="@Url.Action("Delete", "Role", new { id = role.Id })">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

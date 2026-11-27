@@ -1,0 +1,35 @@
+@model IEnumerable<Review>
+
+@{
+    ViewData["Title"] = "Review List";
+    Layout = "_Layout";
+}
+<a class="btn btn-success" href="@Url.Action("Create", "Review")">Create</a>
+<table class="table table-info">
+    <thead>
+    <tr>
+        <th>Id</th>
+        <th>Comment</th>
+        <th>Rating</th>
+        <th>Product</th>
+        <th>User</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var review in Model)
+    {
+        <tr>
+            <td>@review.Id</td>
+            <td>@review.Comment</td>
+            <td>@review.Rating</td>
+            <td>@(review.Product != null ? review.Product.Name : review.ProductId)</td>
+            <td>@(review.User != null ? review.User.Email : review.UserId)</td>
+            <td>
+                <a class="btn btn-primary" href="@Url.Action("Update", "Review", new { id = review.Id })">Update</a>
+                <a class="btn btn-danger" href="@Url.Action("Delete", "Review", new { id = review.Id })">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

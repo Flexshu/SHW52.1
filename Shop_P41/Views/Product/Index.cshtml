@@ -14,10 +14,11 @@
 else
 {
     <a class="btn btn-dark" href="@Url.Action("Logout", "User")">Logout</a>
-    <a class="btn btn-info" href="@Url.Action("Create", "Role")">CreateRole</a>
+    <a class="btn btn-info" href="@Url.Action("Index", "Role")">Roles</a>
     <a class="btn btn-success" href="@Url.Action("Assign", "Role")">AssignRole</a>
     <a class="btn btn-warning" href="@Url.Action("Index", "Image")">Index Image</a>
     <a class="btn btn-primary" href="@Url.Action("Insert", "Image")">Insert Image</a>
+    <a class="btn btn-info" href="@Url.Action("Index", "Review")">Reviews</a>
 
     <h2>@User.Identity.Name</h2>
 }

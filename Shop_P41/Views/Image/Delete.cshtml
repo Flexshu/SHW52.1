@@ -1,5 +1,16 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ProductImage
+
 @{
+    ViewData["Title"] = "Delete Image";
+    Layout = "_Layout";
 }
+<h3>Are you sure you want to delete this image?</h3>
+
+<p><strong>Image URL:</strong> @Model.ImageUrl</p>
+<p><strong>Product Id:</strong> @Model.ProductId</p>
+
+<form asp-action="DeletePost" asp-controller="Image" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" asp-controller="Image" class="btn btn-secondary">Cancel</a>
+</form>

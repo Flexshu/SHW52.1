@@ -351,7 +351,7 @@ namespace Shop_P41.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("Raiting")
+                    b.Property<int>("Rating")
                         .HasColumnType("integer");
 
                     b.Property<string>("UserId")

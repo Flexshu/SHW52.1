@@ -1,92 +1,87 @@
 const server_url = `http://localhost:5089/`;
-const btn_login = document.getElementById("login")
-const btn_register = document.getElementById("register")
 
-btn_login.addEventListener("click", async() => {
-    const email = document.getElementById('input_email').value
-    const password = document.getElementById('input_password').value
+const btn_login = document.getElementById("login");
+const btn_register = document.getElementById("register");
 
-    if(email && password) {
-        await login(email, password)
-    }
-    else {
-        alert("email or password are empty")
-    }
-})
-
-btn_register.addEventListener("click", async() => {
-    const email = document.getElementById('input_email').value
-    const password = document.getElementById('input_password').value
-
-    if(email && password) {
-        register(email, password)
-    }
-    else {
-        alert("email or password are empty")
-    }
-})
-
-async function login(email, password) {
-    const token = await get_token(email, password)
-    if(token) {
-        localStorage.setItem('token', token)
-        alert("Loged in successfully!")
-    } else {
-        alert("Error!")
-    }
-
+function get_user_data() {
+    return {
+        username: document.getElementById('username').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value
+    };
 }
 
-async function register(email, password) {
-    try {
-        // Ім'я користувача беремо з email (частина до @),
-        // оскільки у формі немає окремого поля username
-        const username = email.split('@')[0];
+function show_message(message, success = false) {
+    const element = document.getElementById('message');
+    element.textContent = message;
+    element.style.color = success ? '#187a43' : '#d32f2f';
+}
 
-        const res = await fetch(server_url + 'api/apiuser/register', {
+async function login() {
+    const user = get_user_data();
+
+    if (!user.email || !user.password) {
+        show_message("Please enter your email and password.");
+        return;
+    }
+
+    try {
+        const response = await fetch(server_url + 'api/apiuser/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-                "username": username,
-                "email": email,
-                "password": password
-            })
+            body: JSON.stringify({ email: user.email, password: user.password })
         });
 
-        const data = await res.json();
+        const data = await response.json();
 
-        if (!res.ok) {
-            alert(data.error || "Registration failed!")
-            return;
+        if (!response.ok) {
+            throw new Error(data.error || "Login failed.");
         }
 
-        alert(`User: ${data.username} is registered! Now you can log in.`);
-    } catch (err) {
-        console.error("Помилка реєстрації:", err);
-        alert("Registration error!");
+        // Зберігаємо JWT токен — з нього фронтенд створюватиме сесію
+        localStorage.setItem('token', data.token);
+
+        show_message(`Login successful! Welcome, ${data.username}`, true);
+        setTimeout(() => { window.location.href = "../index.html"; }, 600);
+
+    } catch (error) {
+        console.error("Login error:", error);
+        show_message(error.message);
     }
 }
 
-async function get_token(email, password) {
+async function register() {
+    const user = get_user_data();
+
+    if (!user.username || !user.email || !user.password) {
+        show_message("Please fill in all fields.");
+        return;
+    }
+
     try {
-        const res = await fetch(server_url + 'api/apiuser/login', {
+        const response = await fetch(server_url + 'api/apiuser/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-                "email": email,
-                "password": password
-            })
+            body: JSON.stringify(user)
         });
 
-        if (!res.ok) throw new Error(`Status: ${res.status}`);
+        const data = await response.json();
 
-        const data = await res.json();
-        return data.token;
-    } catch (err) {
-        console.error("Помилка:", err);
+        if (!response.ok) {
+            throw new Error(data.error || "Registration failed.");
+        }
+
+        show_message("Registration successful! You can now log in.", true);
+
+    } catch (error) {
+        console.error("Registration error:", error);
+        show_message(error.message);
     }
 }
+
+btn_login.addEventListener('click', login);
+btn_register.addEventListener('click', register);

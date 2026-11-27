@@ -1,0 +1,21 @@
+@model Review
+
+@{
+    ViewData["Title"] = "Review Create";
+    Layout = "_Layout";
+}
+<form asp-action="Create" asp-controller="Review" method="post">
+    <label asp-for="Comment">Comment</label>
+    <input class="form-control" asp-for="Comment" placeholder="comments" />
+
+    <label asp-for="Rating">Rating (1-5)</label>
+    <input class="form-control" asp-for="Rating" placeholder="rating" />
+
+    <label asp-for="ProductId">Product Id</label>
+    <input class="form-control" asp-for="ProductId" placeholder="product id" />
+
+    <label asp-for="UserId">User Id</label>
+    <input class="form-control" asp-for="UserId" placeholder="user id" />
+
+    <button class="btn btn-success" type="submit">Create</button>
+</form>

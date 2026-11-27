@@ -28,5 +28,31 @@ namespace Shop_P41.Controllers
             }
             return View(productImage);
         }
+        public async Task<IActionResult> Update(int id)
+        {
+            var image = await _imageService.GetImageByIdAsync(id);
+            return View(image);
+        }
+        [HttpPost]
+        public async Task<IActionResult> UpdatePost(ProductImage productImage)
+        {
+            if (ModelState.IsValid)
+            {
+                await _imageService.UpdateImageAsync(productImage.Id, productImage);
+                return RedirectToAction(nameof(Index));
+            }
+            return View(productImage);
+        }
+        public async Task<IActionResult> Delete(int id)
+        {
+            var image = await _imageService.GetImageByIdAsync(id);
+            return View(image);
+        }
+        [HttpPost]
+        public async Task<IActionResult> DeletePost(int id)
+        {
+            await _imageService.DeleteImageAsync(id);
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

@@ -5,6 +5,7 @@ namespace Shop_P41.Services
     public interface IImageService
     {
         public Task<IEnumerable<ProductImage>> GetImagesAsync();
+        public Task<ProductImage> GetImageByIdAsync(int id);
         public Task<ProductImage> InsertImageAsync(ProductImage productImage);
         public Task<ProductImage> UpdateImageAsync(int id, ProductImage productImage);
         public Task<ProductImage> DeleteImageAsync(int id);
@@ -26,6 +27,16 @@ namespace Shop_P41.Services
                 await _context.SaveChangesAsync();
             }
             return productImage;
+        }
+
+        public async Task<ProductImage> GetImageByIdAsync(int id)
+        {
+            var productImage = await _context.ProductImages.FindAsync(id);
+            if (productImage != null)
+            {
+                return productImage;
+            }
+            throw new Exception("Image not found ...");
         }
 
         public async Task<IEnumerable<ProductImage>> GetImagesAsync()

@@ -1,1 +1,17 @@
-﻿
+﻿@model ProductImage
+
+@{
+    ViewData["Title"] = "Image Update";
+    Layout = "_Layout";
+}
+<form asp-action="UpdatePost" asp-controller="Image" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <label asp-for="ImageUrl">Image URL</label>
+    <input class="form-control" asp-for="ImageUrl" />
+
+    <label asp-for="ProductId">Product Id</label>
+    <input class="form-control" asp-for="ProductId" />
+
+    <button class="btn btn-primary" type="submit">Update</button>
+</form>
